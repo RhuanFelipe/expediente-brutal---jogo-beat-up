@@ -8,6 +8,8 @@ export class MenuScene extends Phaser.Scene {
   }
 
   create() {
+    this._starting = false;
+    this.cameras.main.fadeIn(500, 0, 0, 0);
     const W = GAME_CONFIG.WIDTH;
     const H = GAME_CONFIG.HEIGHT;
     AudioSystem.startBgm(this);
@@ -36,7 +38,7 @@ export class MenuScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     // Animated protagonist showcase
-    const hero = this.add.sprite(175, 290, 'player', 0).setScale(2.2);
+    const hero = this.add.sprite(175, 290, 'player_00').setScale(2.2);
     hero.play('player-idle');
 
     // Controls card
@@ -72,8 +74,13 @@ export class MenuScene extends Phaser.Scene {
       368,
       'INICIAR EXPEDIENTE',
       () => {
+        if (this._starting) return;
+        this._starting = true;
         AudioSystem.uiClick();
-        this.scene.start('GameScene', { sectorIndex: 0 });
+        this.cameras.main.fadeOut(500, 0, 0, 0);
+        this.cameras.main.once('camerafadeoutcomplete', () => {
+          this.scene.start('GameScene', { sectorIndex: 0 });
+        });
       },
       260,
       50,

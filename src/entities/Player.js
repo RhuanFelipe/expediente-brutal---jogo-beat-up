@@ -3,13 +3,13 @@ import { AudioSystem } from '../systems/AudioSystem.js';
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, x, y) {
-    super(scene, x, y, 'player', 0);
+    super(scene, x, y, 'player_00');
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
     this.isPlayer = true;
     this.setScale(GAME_CONFIG.PLAYER_SCALE);
-    this.setOrigin(0.5, 0.92);
+    this.setOrigin(0.5, 0.96);
 
     // Foot collider for 2.5D floor movement & prop collisions (80x80 frame)
     this.body.setSize(28, 12);
@@ -181,10 +181,13 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     if (isFinisher) {
       this.play('player-punch-combo', true);
+      AudioSystem.punchCombo();
+      AudioSystem.voiceShout('combo');
     } else {
       this.play('player-punch', true);
+      AudioSystem.punch();
+      AudioSystem.voiceShout(this.comboStep === 1 ? 'ha' : 'ia');
     }
-    AudioSystem.punch();
 
     const dir = this.flipX ? -1 : 1;
     this.setVelocityX(dir * (isFinisher ? 110 : 55));
@@ -207,6 +210,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.attackLockTimer = 420;
     this.play('player-kick', true);
     AudioSystem.kick();
+    AudioSystem.voiceShout('ta');
 
     const dir = this.flipX ? -1 : 1;
     this.setVelocityX(dir * 85);
@@ -228,6 +232,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.attackLockTimer = 360;
     this.play('player-jump-attack', true);
     AudioSystem.kick();
+    AudioSystem.voiceShout('ia');
 
     this.scene.time.delayedCall(80, () => {
       if (this.isDead) return;
@@ -300,7 +305,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   _spawnDust() {
-    const fx = this.scene.add.sprite(this.x, this.y, 'combat_fx', 2);
+    const fx = this.scene.add.sprite(this.x, this.y, 'combat_fx_02');
     fx.setScale(1.6).setDepth(this.y - 1);
     this.scene.tweens.add({
       targets: fx,
@@ -317,7 +322,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   _syncVisuals() {
     // Visual jump offset without moving physics Y
-    this.setOrigin(0.5, 0.92 + (this.z / (80 * GAME_CONFIG.PLAYER_SCALE)));
+    this.setOrigin(0.5, 0.96 + (this.z / (80 * GAME_CONFIG.PLAYER_SCALE)));
     this.setDepth(this.y);
     this.shadow.setPosition(this.x, this.y + 3);
     const sScale = Math.max(0.55, 1 - this.z / 220);

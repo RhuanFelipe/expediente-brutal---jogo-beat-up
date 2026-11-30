@@ -21,6 +21,16 @@ export class GameScene extends Phaser.Scene {
   create() {
     this.sector = SECTORS[this.sectorIndex];
     this.physics.world.setBounds(0, GAME_CONFIG.FLOOR_TOP - 20, GAME_CONFIG.WORLD_WIDTH, GAME_CONFIG.HEIGHT);
+    if (this.sectorIndex === 0) {
+      this.cameras.main.fadeIn(750, 0, 0, 0);
+    } else {
+      const ui = this.scene.get('UIScene');
+      if (ui && ui.fadeIn) {
+        ui.fadeIn(750);
+      } else {
+        this.cameras.main.fadeIn(750, 0, 0, 0);
+      }
+    }
 
     // Background
     this.add.image(0, 0, this.sector.bgKey).setOrigin(0).setDepth(0);
@@ -252,9 +262,18 @@ export class GameScene extends Phaser.Scene {
   _advanceSector() {
     if (this.sectorIndex >= SECTORS.length - 1) return;
     this.transitioning = true;
+    this.player.setVelocity(0, 0);
+    this.player.setFlipX(false);
+    this.player.play('player-walk-side', true);
+    this.tweens.add({
+      targets: this.player,
+      x: Math.min(GAME_CONFIG.WORLD_WIDTH - 65, this.player.x + 48),
+      duration: 700,
+      ease: 'Sine.easeOut',
+    });
     this.events.emit('show-go-arrow', false);
-    this.cameras.main.fadeOut(400, 0, 0, 0);
-    this.cameras.main.once('camerafadeoutcomplete', () => {
+
+    const doRestart = () => {
       this.scene.restart({
         sectorIndex: this.sectorIndex + 1,
         carryState: {
@@ -270,19 +289,36 @@ export class GameScene extends Phaser.Scene {
           },
         },
       });
-    });
+    };
+
+    const ui = this.scene.get('UIScene');
+    if (ui && ui.fadeOut) {
+      ui.fadeOut(750, doRestart);
+    } else {
+      this.cameras.main.fadeOut(750, 0, 0, 0);
+      this.cameras.main.once('camerafadeoutcomplete', doRestart);
+    }
   }
 
   _endGame(victory) {
     if (this.transitioning) return;
     this.transitioning = true;
-    this.scene.stop('UIScene');
-    this.scene.start('GameOverScene', {
-      victory,
-      score: this.progression.score,
-      rankTitle: this.progression.rankTitle,
-      kos: this.progression.kos,
-    });
+    const goEnd = () => {
+      this.scene.stop('UIScene');
+      this.scene.start('GameOverScene', {
+        victory,
+        score: this.progression.score,
+        rankTitle: this.progression.rankTitle,
+        kos: this.progression.kos,
+      });
+    };
+    const ui = this.scene.get('UIScene');
+    if (ui && ui.fadeOut) {
+      ui.fadeOut(650, goEnd);
+    } else {
+      this.cameras.main.fadeOut(650, 0, 0, 0);
+      this.cameras.main.once('camerafadeoutcomplete', goEnd);
+    }
   }
 
   _syncHud() {

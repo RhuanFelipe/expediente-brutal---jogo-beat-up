@@ -1,4 +1,14 @@
 export class AnimationHelper {
+  static _frameKeys(prefix, start, end, maxFrame = end) {
+    const clampedEnd = Math.min(end, maxFrame);
+    const clampedStart = Math.min(start, clampedEnd);
+    const frames = [];
+    for (let i = clampedStart; i <= clampedEnd; i++) {
+      frames.push({ key: `${prefix}_${String(i).padStart(2, '0')}` });
+    }
+    return frames;
+  }
+
   static createAll(scene) {
     if (scene.anims.exists('player-idle')) return;
 
@@ -24,13 +34,13 @@ export class AnimationHelper {
     playerAnims.forEach((a) => {
       scene.anims.create({
         key: a.key,
-        frames: scene.anims.generateFrameNumbers('player', { start: a.start, end: a.end }),
+        frames: AnimationHelper._frameKeys('player', a.start, a.end, 73),
         frameRate: a.frameRate,
         repeat: a.repeat,
       });
     });
 
-    // Enemies & Boss share the 34-frame layout
+    // Enemies & Boss share the 30-frame layout (0..29)
     const enemyKeys = ['coworker', 'supervisor', 'hr_analyst', 'director'];
     const enemyLayout = [
       { suffix: 'idle', start: 0, end: 3, frameRate: 6, repeat: -1 },
@@ -40,14 +50,14 @@ export class AnimationHelper {
       { suffix: 'hurt', start: 23, end: 24, frameRate: 9, repeat: 0 },
       { suffix: 'knockback', start: 25, end: 27, frameRate: 8, repeat: 0 },
       { suffix: 'block', start: 28, end: 29, frameRate: 6, repeat: -1 },
-      { suffix: 'defeat', start: 30, end: 33, frameRate: 6, repeat: 0 },
+      { suffix: 'defeat', start: 25, end: 29, frameRate: 6, repeat: 0 },
     ];
 
     enemyKeys.forEach((key) => {
       enemyLayout.forEach((a) => {
         scene.anims.create({
           key: `${key}-${a.suffix}`,
-          frames: scene.anims.generateFrameNumbers(key, { start: a.start, end: a.end }),
+          frames: AnimationHelper._frameKeys(key, a.start, a.end, 29),
           frameRate: a.frameRate,
           repeat: a.repeat,
         });
@@ -57,7 +67,7 @@ export class AnimationHelper {
     // NPC wave animation
     scene.anims.create({
       key: 'npc-idle',
-      frames: scene.anims.generateFrameNumbers('npc_intern', { start: 0, end: 3 }),
+      frames: AnimationHelper._frameKeys('npc_intern', 0, 3, 3),
       frameRate: 5,
       repeat: -1,
     });

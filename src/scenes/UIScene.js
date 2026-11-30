@@ -35,7 +35,41 @@ export class UIScene extends Phaser.Scene {
     // Small utility buttons (Pause + Touch toggle)
     this._createUtilityButtons();
     this._createPauseOverlay();
+    this.fadeOverlay = this.add
+      .rectangle(
+        GAME_CONFIG.WIDTH / 2,
+        GAME_CONFIG.HEIGHT / 2,
+        GAME_CONFIG.WIDTH,
+        GAME_CONFIG.HEIGHT,
+        0x000000,
+        0
+      )
+      .setDepth(500);
     this._bindEvents();
+  }
+
+  fadeOut(duration = 750, onComplete = null) {
+    this.tweens.killTweensOf(this.fadeOverlay);
+    this.tweens.add({
+      targets: this.fadeOverlay,
+      alpha: 1,
+      duration,
+      ease: 'Sine.easeInOut',
+      onComplete: () => {
+        if (onComplete) onComplete();
+      },
+    });
+  }
+
+  fadeIn(duration = 750) {
+    this.tweens.killTweensOf(this.fadeOverlay);
+    this.fadeOverlay.setAlpha(1);
+    this.tweens.add({
+      targets: this.fadeOverlay,
+      alpha: 0,
+      duration,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   _createUtilityButtons() {

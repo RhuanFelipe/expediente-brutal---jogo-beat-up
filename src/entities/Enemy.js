@@ -47,7 +47,7 @@ const ENEMY_PROFILES = {
 
 export class Enemy extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, x, y, type = 'coworker') {
-    super(scene, x, y, type, 0);
+    super(scene, x, y, `${type}_00`);
     scene.add.existing(this);
     scene.physics.add.existing(this);
 

@@ -2,7 +2,7 @@ import { GAME_CONFIG } from '../config.js';
 
 export class NPC extends Phaser.GameObjects.Sprite {
   constructor(scene, x, y, message = '“Força, estagiário! O café cura tudo!”') {
-    super(scene, x, y, 'npc_intern', 0);
+    super(scene, x, y, 'npc_intern_00');
     scene.add.existing(this);
     this.setScale(GAME_CONFIG.ENEMY_SCALE);
     this.setOrigin(0.5, 0.92);

@@ -77,7 +77,7 @@ export class CombatSystem {
   }
 
   spawnHitEffect(x, y, frame = 0, damage = 0, blocked = false) {
-    const fx = this.scene.add.sprite(x, y, 'combat_fx', frame);
+    const fx = this.scene.add.sprite(x, y, `combat_fx_${String(frame).padStart(2, '0')}`);
     fx.setScale(1.8);
     fx.setDepth(1000);
     this.scene.tweens.add({

@@ -110,12 +110,12 @@ PALETTES = {
         "hair_hi": hex_rgba("#6e432a"),
         "skin": hex_rgba("#f0be96"),
         "skin_sh": hex_rgba("#b87c56"),
-        "shirt": hex_rgba("#f1f5f9"),
-        "shirt_sh": hex_rgba("#94a3b8"),
+        "shirt": hex_rgba("#ffffff"),
+        "shirt_sh": hex_rgba("#d2d5d7"),
         "tie": hex_rgba("#1d4ed8"),
         "tie_hi": hex_rgba("#38bdf8"),
-        "pants": hex_rgba("#1e293b"),
-        "pants_sh": hex_rgba("#0f172a"),
+        "pants": hex_rgba("#233044"),
+        "pants_sh": hex_rgba("#182233"),
         "shoes": hex_rgba("#111118"),
         "sole": hex_rgba("#cbd5e1"),
         "pack": hex_rgba("#273740"),
@@ -802,7 +802,7 @@ def build_player_sheet():
             frame = draw_articulated_character(PALETTES["player"], pose, f, fw)
             sheet.paste(frame, ((idx % cols) * fw, (idx // cols) * fh))
             idx += 1
-    sheet.save(os.path.join(ASSETS_DIR, "sprites", "player", "estagiario.png"))
+    sheet.save(os.path.join(ASSETS_DIR, "sprites", "player", "player_principal.png"))
 
 
 def build_enemy_sheet(key, filename, folder="enemies", fw=80):

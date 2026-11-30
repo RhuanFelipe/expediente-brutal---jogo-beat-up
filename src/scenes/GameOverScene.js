@@ -15,6 +15,8 @@ export class GameOverScene extends Phaser.Scene {
   }
 
   create() {
+    this._transitioning = false;
+    this.cameras.main.fadeIn(500, 0, 0, 0);
     const W = GAME_CONFIG.WIDTH;
     const H = GAME_CONFIG.HEIGHT;
 
@@ -47,7 +49,7 @@ export class GameOverScene extends Phaser.Scene {
       }
     ).setOrigin(0.5);
 
-    const hero = this.add.sprite(W / 2, 222, 'player', 0).setScale(1.75);
+    const hero = this.add.sprite(W / 2, 222, 'player_00').setScale(1.75);
     hero.play(this.victory ? 'player-victory' : 'player-defeat');
 
     this.add.text(
@@ -68,8 +70,13 @@ export class GameOverScene extends Phaser.Scene {
       368,
       'JOGAR NOVAMENTE',
       () => {
+        if (this._transitioning) return;
+        this._transitioning = true;
         AudioSystem.uiClick();
-        this.scene.start('GameScene', { sectorIndex: 0 });
+        this.cameras.main.fadeOut(500, 0, 0, 0);
+        this.cameras.main.once('camerafadeoutcomplete', () => {
+          this.scene.start('GameScene', { sectorIndex: 0 });
+        });
       },
       210,
       46,
@@ -82,8 +89,13 @@ export class GameOverScene extends Phaser.Scene {
       368,
       'MENU PRINCIPAL',
       () => {
+        if (this._transitioning) return;
+        this._transitioning = true;
         AudioSystem.uiClick();
-        this.scene.start('MenuScene');
+        this.cameras.main.fadeOut(500, 0, 0, 0);
+        this.cameras.main.once('camerafadeoutcomplete', () => {
+          this.scene.start('MenuScene');
+        });
       },
       210,
       46,

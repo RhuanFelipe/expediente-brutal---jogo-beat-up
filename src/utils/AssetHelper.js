@@ -1,66 +1,31 @@
 export class AssetHelper {
+  static _loadSvgFrames(scene, keyPrefix, folder, count, width, height, v) {
+    for (let i = 0; i < count; i++) {
+      const idx = String(i).padStart(2, "0");
+      scene.load.svg(`${keyPrefix}_${idx}`, `${folder}/frame_${idx}.svg${v}`, {
+        width,
+        height,
+      });
+    }
+  }
+
   static preloadAll(scene) {
-    const v = "?v=4";
+    const v = "?v=15";
 
-    // Player spritesheet (80x80, 66 frames)
-    scene.load.spritesheet(
-      "player",
-      `assets/sprites/player/estagiario.png${v}`,
-      {
-        frameWidth: 80,
-        frameHeight: 80,
-      },
-    );
+    // Player SVG frames (80x80, 74 frames)
+    AssetHelper._loadSvgFrames(scene, "player", "assets/sprites/player", 74, 80, 80, v);
 
-    // Enemy spritesheets (80x80, 30 frames)
-    scene.load.spritesheet(
-      "coworker",
-      `assets/sprites/enemies/coworker.png${v}`,
-      {
-        frameWidth: 80,
-        frameHeight: 80,
-      },
-    );
-    scene.load.spritesheet(
-      "supervisor",
-      `assets/sprites/enemies/supervisor.png${v}`,
-      {
-        frameWidth: 80,
-        frameHeight: 80,
-      },
-    );
-    scene.load.spritesheet(
-      "hr_analyst",
-      `assets/sprites/enemies/hr_analyst.png${v}`,
-      {
-        frameWidth: 80,
-        frameHeight: 80,
-      },
-    );
-    scene.load.spritesheet(
-      "npc_intern",
-      `assets/sprites/enemies/npc_intern.png${v}`,
-      {
-        frameWidth: 80,
-        frameHeight: 80,
-      },
-    );
+    // Enemy SVG frames (80x80, 30 frames)
+    AssetHelper._loadSvgFrames(scene, "coworker", "assets/sprites/inimigo_1_coworker", 30, 80, 80, v);
+    AssetHelper._loadSvgFrames(scene, "supervisor", "assets/sprites/inimigo_2_supervisor", 30, 80, 80, v);
+    AssetHelper._loadSvgFrames(scene, "hr_analyst", "assets/sprites/inimigo_3_hr_analyst", 30, 80, 80, v);
+    AssetHelper._loadSvgFrames(scene, "npc_intern", "assets/sprites/npc_intern", 4, 80, 80, v);
 
-    // Boss spritesheet (96x96, 30 frames)
-    scene.load.spritesheet(
-      "director",
-      `assets/sprites/bosses/director.png${v}`,
-      {
-        frameWidth: 96,
-        frameHeight: 96,
-      },
-    );
+    // Boss SVG frames (96x96, 30 frames)
+    AssetHelper._loadSvgFrames(scene, "director", "assets/sprites/boss_1_director", 30, 96, 96, v);
 
-    // Effects (32x32, 4 frames)
-    scene.load.spritesheet("combat_fx", "assets/effects/combat_fx.png", {
-      frameWidth: 32,
-      frameHeight: 32,
-    });
+    // Effects SVG frames (32x32, 4 frames)
+    AssetHelper._loadSvgFrames(scene, "combat_fx", "assets/effects/combat_fx", 4, 32, 32, v);
 
     // Office objects & pickups
     scene.load.image("desk", "assets/objects/desk.png");

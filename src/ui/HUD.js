@@ -17,7 +17,7 @@ export class HUD {
 
     // Portrait frame with magenta accent
     s.add.rectangle(22, 20, 48, 50, 0x070912).setOrigin(0).setStrokeStyle(2, 0xff2a85);
-    this.portrait = s.add.sprite(46, 51, 'player', 0).setScale(0.72);
+    this.portrait = s.add.sprite(46, 51, 'player_00').setScale(0.72);
 
     this.rankText = s.add.text(78, 18, 'NV.1 ESTAGIÁRIO', {
       fontFamily: 'monospace',
