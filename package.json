@@ -1,0 +1,17 @@
+{
+  "name": "expediente-brutal",
+  "version": "1.0.0",
+  "description": "Expediente Brutal - Jogo Beat 'em Up 2D corporativo em Phaser 3 + JavaScript para PC e Mobile",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "phaser": "^3.80.1"
+  },
+  "devDependencies": {
+    "vite": "^5.4.10"
+  }
+}
