@@ -36,6 +36,7 @@ export class AssetHelper {
     scene.load.image("gold_badge", "assets/objects/gold_badge.png");
 
     // Backgrounds
+    scene.load.image("bg_menu", "assets/setups/background_inicial.png");
     scene.load.image("bg_sector1", "assets/backgrounds/office_sector1.png");
     scene.load.image("bg_sector2", "assets/backgrounds/office_sector2.png");
     scene.load.image("bg_sector3", "assets/backgrounds/office_sector3.png");
