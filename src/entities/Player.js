@@ -148,7 +148,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
           // Drive jump frame directly from vertical velocity so hair ALWAYS animates
           const jumpAnim = this.anims.get('player-jump');
           if (jumpAnim && jumpAnim.frames.length >= 3) {
-            const fIdx = this.vz > 140 ? 0 : this.vz > -140 ? 1 : 2;
+            const last = jumpAnim.frames.length - 1;
+            const mid = Math.floor(last / 2);
+            const fIdx = this.vz > 140 ? 1 : this.vz > -140 ? mid : Math.max(0, last - 1);
             this.anims.stop();
             this.setFrame(jumpAnim.frames[fIdx].frame.name);
           }

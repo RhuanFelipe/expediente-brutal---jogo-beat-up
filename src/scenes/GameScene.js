@@ -15,25 +15,28 @@ export class GameScene extends Phaser.Scene {
 
   init(data) {
     this.sectorIndex = data?.sectorIndex || 0;
-    this.carryState = data?.carryState || null;
   }
 
   create() {
-    this.sector = SECTORS[this.sectorIndex];
-    this.physics.world.setBounds(0, GAME_CONFIG.FLOOR_TOP - 20, GAME_CONFIG.WORLD_WIDTH, GAME_CONFIG.HEIGHT);
-    if (this.sectorIndex === 0) {
-      this.cameras.main.fadeIn(750, 0, 0, 0);
-    } else {
-      const ui = this.scene.get('UIScene');
-      if (ui && ui.fadeIn) {
-        ui.fadeIn(750);
-      } else {
-        this.cameras.main.fadeIn(750, 0, 0, 0);
-      }
-    }
+    this.totalWorldWidth = GAME_CONFIG.SECTOR_WIDTH * SECTORS.length;
+    this.currentSectorIndex = Phaser.Math.Clamp(this.sectorIndex, 0, SECTORS.length - 1);
+    this.sector = SECTORS[this.currentSectorIndex];
 
-    // Background
-    this.add.image(0, 0, this.sector.bgKey).setOrigin(0).setDepth(0);
+    this.physics.world.setBounds(
+      0,
+      GAME_CONFIG.FLOOR_TOP - 20,
+      this.totalWorldWidth,
+      GAME_CONFIG.HEIGHT
+    );
+    this.cameras.main.fadeIn(750, 0, 0, 0);
+
+    // Continuous seamless backgrounds across all sectors
+    SECTORS.forEach((sec, idx) => {
+      this.add
+        .image(idx * GAME_CONFIG.SECTOR_WIDTH, 0, sec.bgKey)
+        .setOrigin(0)
+        .setDepth(0);
+    });
 
     // Systems
     AudioSystem.startBgm(this);
@@ -42,22 +45,17 @@ export class GameScene extends Phaser.Scene {
     this.progression = new ProgressionSystem(this);
 
     // Player
-    this.player = new Player(this, 110, 325);
-    if (this.carryState) {
-      Object.assign(this.progression, this.carryState.progression);
-      this.player.maxHp = this.carryState.maxHp;
-      this.player.hp = Math.min(this.carryState.maxHp, this.carryState.hp + 25);
-      this.player.bonusAtk = this.carryState.bonusAtk;
-    }
+    const startX = 110 + this.currentSectorIndex * GAME_CONFIG.SECTOR_WIDTH;
+    this.player = new Player(this, startX, 325);
 
     // Props, NPC, Enemies, Pickups
     this.propsGroup = this.physics.add.staticGroup();
     this.enemies = [];
     this.pickups = [];
     this.npcs = [];
-    this._buildSectorProps();
+    this._buildAllSectorProps();
 
-    if (this.sectorIndex === 0) {
+    if (this.currentSectorIndex === 0) {
       this.npcs.push(
         new NPC(this, 240, 245, '“Cuidado! O Supervisor bloqueia e o café recupera HP!”')
       );
@@ -66,14 +64,30 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.player, this.propsGroup);
 
     // Camera
-    this.cameras.main.setBounds(0, 0, GAME_CONFIG.WORLD_WIDTH, GAME_CONFIG.HEIGHT);
+    this.cameras.main.setBounds(0, 0, this.totalWorldWidth, GAME_CONFIG.HEIGHT);
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
 
+    // Flatten all sector waves into one continuous progression
+    this.allWaves = [];
+    SECTORS.forEach((sec, sIdx) => {
+      const offsetX = sIdx * GAME_CONFIG.SECTOR_WIDTH;
+      sec.waves.forEach((wave) => {
+        this.allWaves.push({
+          ...wave,
+          sectorIndex: sIdx,
+          offsetX,
+          worldTriggerX: offsetX + wave.triggerX,
+        });
+      });
+    });
+
     // Wave state
-    this.nextWaveIdx = 0;
+    this.nextWaveIdx = this.allWaves.findIndex(
+      (w) => w.sectorIndex >= this.currentSectorIndex
+    );
+    if (this.nextWaveIdx === -1) this.nextWaveIdx = this.allWaves.length;
     this.waveActive = false;
     this.waveCamX = 0;
-    this.sectorCleared = false;
     this.transitioning = false;
 
     // Launch UIScene if not active
@@ -93,7 +107,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  _buildSectorProps() {
+  _buildAllSectorProps() {
     const layout = [
       { key: 'desk', x: 350, y: 240 },
       { key: 'water_cooler', x: 520, y: 228 },
@@ -102,13 +116,16 @@ export class GameScene extends Phaser.Scene {
       { key: 'water_cooler', x: 1320, y: 228 },
     ];
 
-    layout.forEach((item) => {
-      const prop = this.propsGroup.create(item.x, item.y, item.key);
-      prop.setScale(1.85).setOrigin(0.5, 0.85).setDepth(item.y);
-      prop.refreshBody();
-      // Shrink physics footprint to bottom edge for 2.5D walk-behind
-      prop.body.setSize(prop.displayWidth * 0.8, 14);
-      prop.body.setOffset(prop.displayWidth * 0.1, prop.displayHeight - 16);
+    SECTORS.forEach((_, sIdx) => {
+      const offsetX = sIdx * GAME_CONFIG.SECTOR_WIDTH;
+      layout.forEach((item) => {
+        const prop = this.propsGroup.create(offsetX + item.x, item.y, item.key);
+        prop.setScale(1.85).setOrigin(0.5, 0.85).setDepth(item.y);
+        prop.refreshBody();
+        // Shrink physics footprint to bottom edge for 2.5D walk-behind
+        prop.body.setSize(prop.displayWidth * 0.8, 14);
+        prop.body.setOffset(prop.displayWidth * 0.1, prop.displayHeight - 16);
+      });
     });
   }
 
@@ -145,9 +162,16 @@ export class GameScene extends Phaser.Scene {
     // Check waves
     this._updateWaves();
 
-    // Check sector exit at elevator
-    if (this.sectorCleared && this.player.x >= GAME_CONFIG.WORLD_WIDTH - 135) {
-      this._advanceSector();
+    // Update current sector seamlessly as player walks across the continuous world
+    const newSectorIdx = Phaser.Math.Clamp(
+      Math.floor(this.player.x / GAME_CONFIG.SECTOR_WIDTH),
+      0,
+      SECTORS.length - 1
+    );
+    if (newSectorIdx !== this.currentSectorIndex) {
+      this.currentSectorIndex = newSectorIdx;
+      this.sector = SECTORS[newSectorIdx];
+      this.events.emit('sector-changed', this.sector.name);
     }
 
     this._syncHud();
@@ -158,28 +182,23 @@ export class GameScene extends Phaser.Scene {
       const alive = this.enemies.some((e) => !e.isDead);
       if (!alive) {
         this.waveActive = false;
-        this.cameras.main.setBounds(0, 0, GAME_CONFIG.WORLD_WIDTH, GAME_CONFIG.HEIGHT);
+        this.cameras.main.setBounds(0, 0, this.totalWorldWidth, GAME_CONFIG.HEIGHT);
         this.physics.world.setBounds(
           0,
           GAME_CONFIG.FLOOR_TOP - 20,
-          GAME_CONFIG.WORLD_WIDTH,
+          this.totalWorldWidth,
           GAME_CONFIG.HEIGHT
         );
-        if (this.nextWaveIdx >= this.sector.waves.length) {
-          this.sectorCleared = true;
-          if (this.sectorIndex < SECTORS.length - 1) {
-            this.events.emit('show-go-arrow', true);
-          }
-        } else {
+        if (this.nextWaveIdx < this.allWaves.length) {
           this.events.emit('show-go-arrow', true);
         }
       }
       return;
     }
 
-    if (this.nextWaveIdx < this.sector.waves.length) {
-      const wave = this.sector.waves[this.nextWaveIdx];
-      if (this.player.x >= wave.triggerX) {
+    if (this.nextWaveIdx < this.allWaves.length) {
+      const wave = this.allWaves[this.nextWaveIdx];
+      if (this.player.x >= wave.worldTriggerX) {
         this.events.emit('show-go-arrow', false);
         this._spawnWave(wave);
         this.nextWaveIdx += 1;
@@ -193,7 +212,7 @@ export class GameScene extends Phaser.Scene {
     const camX = Phaser.Math.Clamp(
       this.player.x - 160,
       0,
-      GAME_CONFIG.WORLD_WIDTH - GAME_CONFIG.WIDTH
+      this.totalWorldWidth - GAME_CONFIG.WIDTH
     );
     this.waveCamX = camX;
     this.cameras.main.setBounds(camX, 0, GAME_CONFIG.WIDTH, GAME_CONFIG.HEIGHT);
@@ -204,9 +223,15 @@ export class GameScene extends Phaser.Scene {
       GAME_CONFIG.HEIGHT
     );
 
+    const offsetX = wave.offsetX || 0;
+
     if (wave.enemies) {
       wave.enemies.forEach((cfg) => {
-        const spawnX = Phaser.Math.Clamp(cfg.x, camX + 60, camX + GAME_CONFIG.WIDTH - 50);
+        const spawnX = Phaser.Math.Clamp(
+          cfg.x + offsetX,
+          camX + 60,
+          camX + GAME_CONFIG.WIDTH - 50
+        );
         const enemy = new Enemy(this, spawnX, cfg.y, cfg.type);
         this.physics.add.collider(enemy, this.propsGroup);
         this.enemies.push(enemy);
@@ -214,7 +239,11 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (wave.boss) {
-      const bossX = Phaser.Math.Clamp(wave.boss.x, camX + 120, camX + GAME_CONFIG.WIDTH - 60);
+      const bossX = Phaser.Math.Clamp(
+        wave.boss.x + offsetX,
+        camX + 120,
+        camX + GAME_CONFIG.WIDTH - 60
+      );
       const boss = new Boss(this, bossX, wave.boss.y);
       this.physics.add.collider(boss, this.propsGroup);
       this.enemies.push(boss);
@@ -257,47 +286,6 @@ export class GameScene extends Phaser.Scene {
       }
       return true;
     });
-  }
-
-  _advanceSector() {
-    if (this.sectorIndex >= SECTORS.length - 1) return;
-    this.transitioning = true;
-    this.player.setVelocity(0, 0);
-    this.player.setFlipX(false);
-    this.player.play('player-walk-side', true);
-    this.tweens.add({
-      targets: this.player,
-      x: Math.min(GAME_CONFIG.WORLD_WIDTH - 65, this.player.x + 48),
-      duration: 700,
-      ease: 'Sine.easeOut',
-    });
-    this.events.emit('show-go-arrow', false);
-
-    const doRestart = () => {
-      this.scene.restart({
-        sectorIndex: this.sectorIndex + 1,
-        carryState: {
-          hp: this.player.hp,
-          maxHp: this.player.maxHp,
-          bonusAtk: this.player.bonusAtk,
-          progression: {
-            xp: this.progression.xp,
-            score: this.progression.score,
-            level: this.progression.level,
-            rankTitle: this.progression.rankTitle,
-            kos: this.progression.kos,
-          },
-        },
-      });
-    };
-
-    const ui = this.scene.get('UIScene');
-    if (ui && ui.fadeOut) {
-      ui.fadeOut(750, doRestart);
-    } else {
-      this.cameras.main.fadeOut(750, 0, 0, 0);
-      this.cameras.main.once('camerafadeoutcomplete', doRestart);
-    }
   }
 
   _endGame(victory) {
