@@ -10,7 +10,7 @@ export class AssetHelper {
   }
 
   static preloadAll(scene) {
-    const v = "?v=43";
+    const v = "?v=48";
 
     // Player SVG frames (80x80, 124 frames)
     AssetHelper._loadSvgFrames(scene, "player", "assets/sprites/player", 124, 80, 80, v);

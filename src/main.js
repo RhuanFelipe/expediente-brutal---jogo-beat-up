@@ -6,6 +6,7 @@ import { MenuScene } from './scenes/MenuScene.js';
 import { GameScene } from './scenes/GameScene.js';
 import { UIScene } from './scenes/UIScene.js';
 import { GameOverScene } from './scenes/GameOverScene.js';
+import { SpriteViewerScene } from './scenes/SpriteViewerScene.js';
 
 const config = {
   type: Phaser.AUTO,
@@ -29,7 +30,7 @@ const config = {
   input: {
     activePointers: 3,
   },
-  scene: [BootScene, PreloadScene, MenuScene, GameScene, UIScene, GameOverScene],
+  scene: [BootScene, PreloadScene, MenuScene, GameScene, UIScene, GameOverScene, SpriteViewerScene],
 };
 
 new Phaser.Game(config);

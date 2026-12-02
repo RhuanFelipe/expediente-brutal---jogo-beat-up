@@ -37,6 +37,9 @@ export class PreloadScene extends Phaser.Scene {
 
   create() {
     AnimationHelper.createAll(this);
-    this.scene.start('MenuScene');
+    const isSpritesRoute =
+      window.location.pathname.toLowerCase().includes('/sprites') ||
+      window.location.hash.toLowerCase().includes('sprites');
+    this.scene.start(isSpritesRoute ? 'SpriteViewerScene' : 'MenuScene');
   }
 }
