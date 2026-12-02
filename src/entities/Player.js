@@ -136,7 +136,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       // Slight forward step during grounded attacks, no free steering
       this.setVelocity(this.body.velocity.x * 0.85, 0);
     } else {
-      const speed = input.isRunning() && Math.abs(move.x) > 0.2 ? this.runSpeed : this.walkSpeed;
+      const speed = input.isRunning() && move.length() > 0.1 ? this.runSpeed : this.walkSpeed;
       this.setVelocity(move.x * speed, move.y * (speed * 0.78));
 
       if (move.x !== 0) {
@@ -155,9 +155,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
             this.setFrame(jumpAnim.frames[fIdx].frame.name);
           }
         } else if (move.length() > 0.1) {
+          const isVertical = Math.abs(move.y) > Math.abs(move.x) * 1.25;
           if (speed === this.runSpeed) {
-            this._playSafe('player-run');
-          } else if (Math.abs(move.y) > Math.abs(move.x) * 1.25) {
+            if (isVertical) {
+              this._playSafe(move.y < 0 ? 'player-run-up' : 'player-run-down');
+            } else {
+              this._playSafe('player-run');
+            }
+          } else if (isVertical) {
             this._playSafe(move.y < 0 ? 'player-walk-up' : 'player-walk-down');
           } else {
             this._playSafe('player-walk-side');
@@ -260,6 +265,28 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     if (blocked) {
       this.setVelocity(knockbackX, 0);
+      this.setTint(0x38bdf8);
+      this.scene.time.delayedCall(120, () => {
+        if (this.active) this.clearTint();
+      });
+      const txt = this.scene.add
+        .text(this.x, this.y - 78, 'DEFENDEU!', {
+          fontFamily: 'monospace',
+          fontSize: '11px',
+          fontStyle: 'bold',
+          color: '#38bdf8',
+          stroke: '#0f172a',
+          strokeThickness: 3,
+        })
+        .setOrigin(0.5)
+        .setDepth(this.y + 30);
+      this.scene.tweens.add({
+        targets: txt,
+        y: txt.y - 22,
+        alpha: 0,
+        duration: 420,
+        onComplete: () => txt.destroy(),
+      });
       return;
     }
 

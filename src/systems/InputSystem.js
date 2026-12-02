@@ -37,8 +37,8 @@ export class InputSystem {
 
     this._prevTouch = { punch: false, kick: false, jump: false };
 
-    // Double-tap left/right for run
-    this._lastDirTap = { dir: 0, time: 0 };
+    // Double-tap any direction (left/right/up/down) for run
+    this._lastDirTap = { dir: '', time: 0 };
     this._doubleTapRunning = false;
   }
 
@@ -57,19 +57,30 @@ export class InputSystem {
     const vec = new Phaser.Math.Vector2(x, y);
     if (vec.length() > 1) vec.normalize();
 
-    // Detect double-tap horizontal run
+    // Detect double-tap run in any direction (horizontal or vertical)
     if (
       Phaser.Input.Keyboard.JustDown(this.keys.left) ||
       Phaser.Input.Keyboard.JustDown(this.keys.arrowLeft)
     ) {
-      this._registerTap(-1);
+      this._registerTap('left');
     } else if (
       Phaser.Input.Keyboard.JustDown(this.keys.right) ||
       Phaser.Input.Keyboard.JustDown(this.keys.arrowRight)
     ) {
-      this._registerTap(1);
+      this._registerTap('right');
+    } else if (
+      Phaser.Input.Keyboard.JustDown(this.keys.up) ||
+      Phaser.Input.Keyboard.JustDown(this.keys.arrowUp)
+    ) {
+      this._registerTap('up');
+    } else if (
+      Phaser.Input.Keyboard.JustDown(this.keys.down) ||
+      Phaser.Input.Keyboard.JustDown(this.keys.arrowDown)
+    ) {
+      this._registerTap('down');
     }
-    if (Math.abs(x) < 0.2) {
+
+    if (Math.abs(x) < 0.2 && Math.abs(y) < 0.2) {
       this._doubleTapRunning = false;
     }
 

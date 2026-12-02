@@ -23,17 +23,19 @@ export class AnimationHelper {
       indices.map((i) => ({ key: `player_${String(i).padStart(2, '0')}` }));
 
     const playerAnims = [
-      { key: 'player-idle', start: 0, end: 7, frameRate: 8, repeat: -1 },
+      { key: 'player-idle', start: 104, end: 115, frameRate: 11, repeat: -1 },
       { key: 'player-run', start: 8, end: 15, frameRate: 16, repeat: -1 },
       { key: 'player-punch', start: 16, end: 23, frameRate: 16, repeat: 0 },
       { key: 'player-kick', start: 24, end: 31, frameRate: 15, repeat: 0 },
       { key: 'player-jump', start: 32, end: 39, frameRate: 12, repeat: 0 },
       { key: 'player-jump-attack', start: 40, end: 47, frameRate: 15, repeat: 0 },
-      { key: 'player-block', start: 48, end: 55, frameRate: 8, repeat: -1 },
+      { key: 'player-block', start: 116, end: 123, frameRate: 10, repeat: -1 },
       { key: 'player-walk-up', start: 56, end: 63, frameRate: 10, repeat: -1 },
       { key: 'player-walk-down', start: 64, end: 71, frameRate: 10, repeat: -1 },
       { key: 'player-walk-side', start: 72, end: 79, frameRate: 10, repeat: -1 },
       { key: 'player-walk-left', start: 80, end: 87, frameRate: 10, repeat: -1 },
+      { key: 'player-run-up', start: 88, end: 95, frameRate: 16, repeat: -1 },
+      { key: 'player-run-down', start: 96, end: 103, frameRate: 16, repeat: -1 },
       {
         key: 'player-punch-combo',
         frames: byList([16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29]),
@@ -49,7 +51,7 @@ export class AnimationHelper {
     playerAnims.forEach((a) => {
       scene.anims.create({
         key: a.key,
-        frames: a.frames || AnimationHelper._frameKeys('player', a.start, a.end, 87),
+        frames: a.frames || AnimationHelper._frameKeys('player', a.start, a.end, 123),
         frameRate: a.frameRate,
         repeat: a.repeat,
       });
